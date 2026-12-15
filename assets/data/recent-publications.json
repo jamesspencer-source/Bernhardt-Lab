@@ -5,6 +5,19 @@
   "count": 6,
   "items": [
     {
+      "pmid": "43158646",
+      "doi": "10.1128/jb.00592-26",
+      "title": "Gain-of-function mutations in the RodZ juxtamembrane domain promote Rod system activity in Escherichia coli",
+      "journal": "Journal of bacteriology",
+      "publishedAt": "2026-12-09",
+      "authors": [
+        "Suarez KA",
+        "Bernhardt TG"
+      ],
+      "authorsShort": "Suarez KA, Bernhardt TG",
+      "articleUrl": "https://doi.org/10.1128/jb.00592-26"
+    },
+    {
       "pmid": "42873186",
       "doi": "10.1083/jcb.202601063",
       "title": "MapZ phosphorylation drives EzrA recruitment to the future division site of Streptococcus pneumoniae",
@@ -106,28 +119,7 @@
       ],
       "authorsShort": "McKitterick AC, Lyerly EW, Bernhardt TG",
       "articleUrl": "https://doi.org/10.1073/pnas.2606687123"
-    },
-    {
-      "pmid": "41183199",
-      "doi": "10.1073/pnas.2514198122",
-      "title": "Conformational regulation of two essential activators of bacterial cell elongation",
-      "journal": "PNAS",
-      "publishedAt": "2025-11-03",
-      "authors": [
-        "Gilman MSA",
-        "Shlosman I",
-        "Guerra DDS",
-        "Domecillo M",
-        "Fivenson EM",
-        "Bourett C",
-        "Bernhardt TG",
-        "Polizzi NF",
-        "Loparo JJ",
-        "Kruse AC"
-      ],
-      "authorsShort": "Gilman MSA, Shlosman I, Guerra DDS, et al.",
-      "articleUrl": "https://doi.org/10.1073/pnas.2514198122"
     }
   ],
-  "generatedAt": "2026-10-19T17:03:37+00:00"
+  "generatedAt": "2026-12-15T07:50:01+00:00"
 }
