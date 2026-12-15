@@ -194,11 +194,17 @@ class WorkflowSecurityTests(unittest.TestCase):
                 self.assertNotIn("pull_request_target", content)
                 for action in re.findall(r"uses:\s*([^\s#]+)", content):
                     self.assertRegex(action, r"^[\w.-]+/[\w./-]+@[0-9a-f]{40}$")
-                if "contents: write" in content:
+                # The short-lived token never writes code or starts workflows.
+                self.assertNotIn("contents: write", content)
+                self.assertNotIn("actions: write", content)
+                publisher = name in ["apply-scheduled-updates", "update-latest-publications", "refresh-video-stats"]
+                # Only the main-only publishers may hold the release deploy key.
+                self.assertEqual("secrets.RELEASE_DEPLOY_KEY" in content, publisher)
+                self.assertEqual(len(re.findall(r"secrets\.", content)), 1 if publisher else 0)
+                if publisher:
                     self.assertIn("github.ref == 'refs/heads/main'", content)
                     self.assertIn("scripts/publish_site.py", content)
                     self.assertIn("GH_TOKEN: ${{ github.token }}", content)
-                    self.assertIn("actions: write", content)
                     self.assertIn("pages: write", content)
                     self.assertNotRegex(content, r"(?m)^\s+git push\s*$")
 

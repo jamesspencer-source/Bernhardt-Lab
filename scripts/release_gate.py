@@ -12,7 +12,6 @@ from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 REPOSITORY = "jamesspencer-source/Bernhardt-Lab"
-WORKFLOW = "check-site.yml"
 CHECK_NAME = "site-quality"
 GITHUB_ACTIONS_APP_ID = 15368
 
@@ -64,12 +63,16 @@ def release_checked_commit(root: Path, sha: str, *, timeout: float = 1200) -> No
     allowed = {f"git@github.com:{REPOSITORY}.git", f"https://github.com/{REPOSITORY}", f"https://github.com/{REPOSITORY}.git"}
     if remote not in allowed:
         raise RuntimeError("Release origin does not match the Bernhardt Lab repository")
-    branch = "release/site-" + sha[:16]
-    subprocess.run(["git", "push", "origin", f"{sha}:refs/heads/{branch}"], cwd=root, check=True)
     if os.environ.get("GITHUB_ACTIONS") == "true":
         if not (os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")):
-            raise RuntimeError("Automated release needs its short-lived GitHub token to dispatch quality checks")
-        github_api(f"actions/workflows/{WORKFLOW}/dispatches", {"ref": branch})
+            raise RuntimeError("Automated release needs its short-lived GitHub token to read quality checks")
+        # The main ruleset only accepts checks from push or pull_request runs. A token-authored
+        # push starts no workflow and a dispatched run does not count, so automation must push
+        # the release branch with the release deploy key.
+        if not remote.startswith("git@github.com:"):
+            raise RuntimeError("Automated release needs the release deploy key (RELEASE_DEPLOY_KEY); nothing was pushed")
+    branch = "release/site-" + sha[:16]
+    subprocess.run(["git", "push", "origin", f"{sha}:refs/heads/{branch}"], cwd=root, check=True)
     print(f"[publish] Waiting for GitHub quality checks on {branch}", flush=True)
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:

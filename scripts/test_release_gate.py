@@ -40,11 +40,24 @@ class ReleaseGateTests(unittest.TestCase):
             self.assertNotIn("--force", str(run.call_args_list))
 
     @patch.dict("os.environ", {"GITHUB_ACTIONS": "true", "GH_TOKEN": "test-token"}, clear=True)
-    def test_automation_dispatches_checks_and_requests_pages_build(self):
-        with patch.object(gate.subprocess, "check_output", return_value=f"https://github.com/{gate.REPOSITORY}"), patch.object(gate.subprocess, "run"), patch.object(gate, "github_api", side_effect=[None, checks(), None]) as api:
+    def test_automation_pushes_with_deploy_key_and_requests_pages_build(self):
+        with patch.object(gate.subprocess, "check_output", return_value=f"git@github.com:{gate.REPOSITORY}.git\n"), patch.object(gate.subprocess, "run") as run, patch.object(gate, "github_api", side_effect=[checks(), None]) as api:
             gate.release_checked_commit(ROOT, SHA)
-            self.assertEqual(api.call_args_list[0].args, (f"actions/workflows/{gate.WORKFLOW}/dispatches", {"ref": "release/site-" + SHA[:16]}))
+            self.assertEqual(run.call_args_list[0].args[0][-1], SHA + ":refs/heads/release/site-" + SHA[:16])
+            self.assertEqual(run.call_args_list[1].args[0][-1], SHA + ":refs/heads/main")
+            self.assertEqual(api.call_args_list[0].args, (f"commits/{SHA}/check-runs?per_page=100",))
             self.assertEqual(api.call_args_list[-1].args, ("pages/builds", {}))
+            # A dispatched run cannot satisfy the main ruleset, so it must never be requested.
+            self.assertNotIn("dispatches", str(api.call_args_list))
+
+    @patch.dict("os.environ", {"GITHUB_ACTIONS": "true", "GH_TOKEN": "test-token"}, clear=True)
+    def test_automation_without_deploy_key_pushes_nothing(self):
+        for remote in [f"https://github.com/{gate.REPOSITORY}", f"https://github.com/{gate.REPOSITORY}.git"]:
+            with self.subTest(remote=remote), patch.object(gate.subprocess, "check_output", return_value=remote), patch.object(gate.subprocess, "run") as run, patch.object(gate, "github_api") as api:
+                with self.assertRaises(RuntimeError):
+                    gate.release_checked_commit(ROOT, SHA)
+                run.assert_not_called()
+                api.assert_not_called()
 
     @patch.dict("os.environ", {}, clear=True)
     def test_failure_and_timeout_never_push_main(self):
