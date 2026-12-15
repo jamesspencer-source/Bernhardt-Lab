@@ -182,8 +182,9 @@ Update archive scientific media:
 - The preferred command-driven path is `python3 scripts/publish_site.py --include <exact-source-files>`.
 - The publisher builds selected source changes in isolation, refuses unrelated modifications, and stages only the exact reproducible output. It never deletes numbered siblings or sweeps directories into a commit. Run `--dry-run` before publishing; keep the manifest outside the public project when it contains private operator context.
 - Confirm the resulting Pages deployment and changed live URLs after pushing.
-- Preserve the main-only scheduled publishers and their explicit quality-workflow
-  dispatch. Do not give publishing bots a branch-protection bypass.
+- Preserve the main-only scheduled publishers and their deploy-key release push,
+  which starts the push-triggered quality check that main requires. Do not give
+  publishing bots a branch-protection bypass.
 - If a push is blocked, report the blocker clearly instead of leaving the repo half-finished without explanation.
 
 ## Related docs

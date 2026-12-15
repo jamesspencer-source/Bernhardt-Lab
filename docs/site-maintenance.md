@@ -137,12 +137,17 @@ If checks fail or time out, main is unchanged and the release branch remains
 available for diagnosis. If main advanced while testing, the non-force push
 fails; reconcile and retest rather than overriding it.
 
-Scheduled publishers use their short-lived `GITHUB_TOKEN` to dispatch the
-quality workflow explicitly, because token-authored branch pushes do not
-automatically start another workflow. Only these main-only publishing jobs
-receive `actions: write` and `pages: write`; checks remain read-only.
-They request a Pages build after the checked commit reaches main. No new
-long-lived credential or broad branch-protection bypass is required.
+Scheduled publishers push their release branch and the checked commit with a
+write deploy key stored as the `RELEASE_DEPLOY_KEY` Actions secret. The main
+ruleset only accepts `site-quality` from push or pull-request runs: a
+token-authored push starts no workflow, and a dispatched run does not satisfy
+the ruleset. A deploy-key push starts the normal push-triggered check, so the
+ruleset stays unchanged and no bypass is granted. Only these main-only
+publishing jobs reference the key. Their short-lived `GITHUB_TOKEN` is
+read-only apart from `pages: write`, used to request a Pages build after the
+checked commit reaches main. If the key is missing the release stops before
+pushing anything. To rotate it, add a new write deploy key, replace the
+secret, then delete the old deploy key.
 
 ### Security maintenance
 
